@@ -1,6 +1,6 @@
 pkgbase = magpie-bin
 	pkgdesc = Every agent's model. One place. Codex on DeepSeek, Claude Code on Kimi, from menu bar
-	pkgver = 0.1.3771
+	pkgver = 0.1.5776
 	pkgrel = 1
 	url = https://github.com/yetone/magpie
 	arch = x86_64
@@ -16,10 +16,10 @@ pkgbase = magpie-bin
 	conflicts = magpie
 	options = !debug
 	options = !strip
-	source_x86_64 = magpie-0.1.3771::https://github.com/yetone/magpie/releases/download/v0.1.3771/magpie-linux-amd64
+	source_x86_64 = magpie-0.1.5776::https://github.com/yetone/magpie/releases/download/v0.1.5776/magpie-linux-amd64
 	source_x86_64 = magpie.desktop
 	source_x86_64 = magpie.png
-	sha256sums_x86_64 = b61bdb349b2c33fd67e2e0bd638a9029c92ecfd18206f453965666d181cfe321
+	sha256sums_x86_64 = 4ad46b1b58d5fc0f6fdb92a815041f6fd4e73fa73cd776b349f35b23371c055a
 	sha256sums_x86_64 = 7e8ad08b3ab30057e7f05a66a62d8cec9fe384be5ec68558f8bfbd3ec819df9f
 	sha256sums_x86_64 = 57437c6596e05a8fcfc42d4288c030aa00ed86b69fe35d464d69d7026150c704
 
