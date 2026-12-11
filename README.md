@@ -43,7 +43,7 @@ Use `sudo pacman -Syy` to force a full database refresh if switching from an old
 | [`dimagent-bin`](https://dimagent.cn) | `sudo pacman -S dimagent-bin` |
 | [`gopeed-bin`](https://github.com/GopeedLab/gopeed) | `sudo pacman -S gopeed-bin` |
 | [`gopeed-fluent-bin`](https://github.com/AsabaLazy/gopeed-fluent) | `sudo pacman -S gopeed-fluent-bin` |
-| [`leinux-bin`](https://github.com/AsabaLazy/Leinux) | `sudo pacman -S leinux-bin` |
+| [`leinux-bin`](https://github.com/AsabaLazy/leinux) | `sudo pacman -S leinux-bin` |
 | [`magpie-bin`](https://github.com/yetone/magpie) | `sudo pacman -S magpie-bin` |
 | [`novelmikuer-bin`](https://github.com/AsabaLazy/NovelMikuer) | `sudo pacman -S novelmikuer-bin` |
 

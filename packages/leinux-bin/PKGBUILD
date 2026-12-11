@@ -1,14 +1,12 @@
 # Maintainer: AsabaLazy <https://github.com/AsabaLazy/aur-ASLZ>
 pkgname=leinux-bin
 epoch=1
-pkgver=0.2.23
-pkgrel=2
+pkgver=0.2.27
+pkgrel=1
 _corever=1.3.0.02
-_commit=a57ad46632fff0cf7b20968aa6729d6ef9e654dc
-_version_ini="Cargo.toml"
 pkgdesc="Leinux — Native GTK4 GUI, CLI & routing daemon for Leigod Accelerator on Linux"
 arch=('x86_64')
-url="https://github.com/AsabaLazy/Leinux"
+url="https://github.com/AsabaLazy/leinux"
 license=('MIT' 'LicenseRef-Proprietary')
 depends=('ca-certificates' 'curl' 'gtk4' 'iproute2' 'libadwaita' 'ipset' 'iptables' 'procps-ng' 'systemd')
 provides=('leinux' 'leigod-plugin' 'leigod-plugin-bin')
@@ -23,38 +21,38 @@ backup=(
   'opt/leigod/config/new_upgrade_conf.json'
 )
 source_x86_64=(
-  "${pkgname}-${pkgver}-${_commit}.tar.gz::https://github.com/AsabaLazy/Leinux/archive/${_commit}.tar.gz"
+  "${pkgname}-${pkgver}.tar.gz::https://github.com/AsabaLazy/leinux/releases/download/v0.2.27/leinux-v0.2.27-x86_64.tar.gz"
   "acc-gw.router.amd64-${_corever}::http://119.3.40.126/acc-gw.router.amd64"
   "ipdatacloud_country.xdb-${_corever}::http://119.3.40.126/ipdatacloud_country.xdb"
 )
 sha256sums_x86_64=(
-  '983193169431285c4e1f5c44dda5a756c50c7e33d26eb60a851d43d92c8b009a'
+  'a0e7882c42dcd73c87fdc5784bdaaa3a31dd35b0a25221d5114c7c03cbe671bb'
   '3640d47abaee4a6b4312e3489137311ab309d27dcb92ab640c0fe3d953328c1b'
   '3536000ee9eb3997538cb37a14f90d571979734c48b23b8d548eceac16666273'
 )
 
 package() {
-  cd "${srcdir}/Leinux-${_commit}"
+  cd "${srcdir}/leinux-v${pkgver}-x86_64"
 
   install -dm755 "${pkgdir}/opt/leigod/config"
-  install -Dm755 "opt/leigod/steamdeck_acc_monitor.sh" "${pkgdir}/opt/leigod/steamdeck_acc_monitor.sh"
-  install -Dm755 "opt/leigod/fake_ps" "${pkgdir}/opt/leigod/fake_ps"
-  install -Dm755 "opt/leigod/leigod_cleanup_net.sh" "${pkgdir}/opt/leigod/leigod_cleanup_net.sh"
-  install -Dm755 "bin/leinux" "${pkgdir}/usr/bin/leinux"
+  install -Dm755 "assets/leigod/steamdeck_acc_monitor.sh" "${pkgdir}/opt/leigod/steamdeck_acc_monitor.sh"
+  install -Dm755 "assets/leigod/fake_ps" "${pkgdir}/opt/leigod/fake_ps"
+  install -Dm755 "assets/leigod/leigod_cleanup_net.sh" "${pkgdir}/opt/leigod/leigod_cleanup_net.sh"
+  install -Dm755 "leinux" "${pkgdir}/usr/bin/leinux"
   ln -s leinux "${pkgdir}/usr/bin/lgd"
-  install -Dm644 "share/icons/io.github.asabalazy.leinux.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/io.github.asabalazy.leinux.svg"
-  install -Dm644 "share/icons/io.github.asabalazy.leinux-symbolic.svg" "${pkgdir}/usr/share/icons/hicolor/symbolic/apps/io.github.asabalazy.leinux-symbolic.svg"
-  install -Dm644 "share/io.github.asabalazy.leinux.desktop" "${pkgdir}/usr/share/applications/io.github.asabalazy.leinux.desktop"
-  install -Dm644 "etc/default/leinux" "${pkgdir}/etc/default/leinux"
-  install -Dm644 "polkit/50-leinux.rules" "${pkgdir}/usr/share/polkit-1/rules.d/50-leinux.rules"
-  install -Dm644 "opt/leigod/fake_os-release" "${pkgdir}/opt/leigod/fake_os-release"
-  install -Dm644 "opt/leigod/fake_product_name" "${pkgdir}/opt/leigod/fake_product_name"
-  install -Dm644 "opt/leigod/fake_hosts" "${pkgdir}/opt/leigod/fake_hosts"
+  install -Dm644 "assets/desktop/icons/io.github.asabalazy.leinux.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/io.github.asabalazy.leinux.svg"
+  install -Dm644 "assets/desktop/icons/io.github.asabalazy.leinux-symbolic.svg" "${pkgdir}/usr/share/icons/hicolor/symbolic/apps/io.github.asabalazy.leinux-symbolic.svg"
+  install -Dm644 "assets/desktop/io.github.asabalazy.leinux.desktop" "${pkgdir}/usr/share/applications/io.github.asabalazy.leinux.desktop"
+  install -Dm644 "assets/system/leinux.default" "${pkgdir}/etc/default/leinux"
+  install -Dm644 "assets/system/50-leinux.rules" "${pkgdir}/usr/share/polkit-1/rules.d/50-leinux.rules"
+  install -Dm644 "assets/leigod/fake_os-release" "${pkgdir}/opt/leigod/fake_os-release"
+  install -Dm644 "assets/leigod/fake_product_name" "${pkgdir}/opt/leigod/fake_product_name"
+  install -Dm644 "assets/leigod/fake_hosts" "${pkgdir}/opt/leigod/fake_hosts"
 
-  install -Dm644 "opt/leigod/config/acc_version.ini" "${pkgdir}/opt/leigod/config/acc_version.ini"
+  install -Dm644 "assets/leigod/config/acc_version.ini" "${pkgdir}/opt/leigod/config/acc_version.ini"
   sed -i "s/^version=.*/version=${_corever}/" "${pkgdir}/opt/leigod/config/acc_version.ini"
-  install -Dm644 "opt/leigod/config/accelerator.ini" "${pkgdir}/opt/leigod/config/accelerator.ini"
-  install -Dm644 "opt/leigod/config/new_upgrade_conf.json" "${pkgdir}/opt/leigod/config/new_upgrade_conf.json"
+  install -Dm644 "assets/leigod/config/accelerator.ini" "${pkgdir}/opt/leigod/config/accelerator.ini"
+  install -Dm644 "assets/leigod/config/new_upgrade_conf.json" "${pkgdir}/opt/leigod/config/new_upgrade_conf.json"
   : > "${pkgdir}/opt/leigod/config/accelerator"
   chmod 0644 "${pkgdir}/opt/leigod/config/accelerator"
 
@@ -62,8 +60,8 @@ package() {
   install -Dm755 "${srcdir}/acc-gw.router.amd64-${_corever}" "${pkgdir}/opt/leigod/acc_upgrade_monitor"
   install -Dm644 "${srcdir}/ipdatacloud_country.xdb-${_corever}" "${pkgdir}/opt/leigod/config/ipdatacloud_country.xdb"
 
-  install -Dm644 "systemd/leinux-core.service" "${pkgdir}/usr/lib/systemd/system/leinux-core.service"
-  install -Dm644 "systemd/leinux.service" "${pkgdir}/usr/lib/systemd/system/leinux.service"
+  install -Dm644 "assets/system/leinux-core.service" "${pkgdir}/usr/lib/systemd/system/leinux-core.service"
+  install -Dm644 "assets/system/leinux.service" "${pkgdir}/usr/lib/systemd/system/leinux.service"
   install -Dm644 /dev/stdin "${pkgdir}/usr/lib/tmpfiles.d/leinux.conf" << 'EOF'
 L /home/leigod - - - - /opt/leigod
 EOF
