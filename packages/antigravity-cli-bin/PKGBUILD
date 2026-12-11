@@ -1,6 +1,6 @@
 # Maintainer: Google LLC <https://github.com/google-antigravity/antigravity-cli>
 pkgname=antigravity-cli-bin
-pkgver=1.5.28
+pkgver=1.5.29
 pkgrel=1
 pkgdesc="Google's agentic development platform (CLI companion)"
 arch=('x86_64')
@@ -11,8 +11,8 @@ optdepends=('antigravity: authenticate and share session state with desktop appl
 provides=('antigravity-cli' 'agy')
 conflicts=('antigravity-cli' 'agy')
 options=('!debug' '!strip')
-source_x86_64=("${pkgname}-${pkgver}.tar.gz::https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.28/agy_cli_linux_x64.tar.gz")
-sha256sums_x86_64=('b648a39bbab6d15c9b8516395cc59a14e39ae6c3ead23dc7f9d98cfe37371613')
+source_x86_64=("${pkgname}-${pkgver}.tar.gz::https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.29/agy_cli_linux_x64.tar.gz")
+sha256sums_x86_64=('617ab53be8c77ad6c496ca9d3d108f569612b82785d639c69c45b0075b263555')
 
 package() {
   install -Dm755 "${srcdir}/antigravity" "${pkgdir}/usr/bin/agy"
