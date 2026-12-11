@@ -5,6 +5,7 @@ pkg/
 *.deb
 *.tar.*
 packages/repo/
+packages/.srcdest/
 packages/*/*.deb
 packages/*/*.pkg.tar.*
 packages/*/magpie-*

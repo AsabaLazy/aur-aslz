@@ -30,109 +30,182 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          fetch-depth: 5
 
-      - name: Check upstream releases and update PKGBUILDs
+      - name: Check upstream releases, prefetch sources, and prepare build
         id: meta
         env:
           GH_TOKEN: ${{ github.token }}
           FORCE_BUILD: ${{ github.event.inputs.force || 'false' }}
+          PREFETCH_SOURCES: "true"
+          PREPARE_REPO_DB: "true"
+          PREFETCH_DOCKER: "true"
         run: |
           python3 .github/scripts/sync-packages.py
 
-      - name: Prepare existing repository database from Release
-        if: steps.meta.outputs.skip != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MISSING_DB: ${{ steps.meta.outputs.missing_db }}
-          OBSOLETE_ASSETS: ${{ steps.meta.outputs.obsolete_assets }}
-        run: |
-          mkdir -p packages/repo
-          if gh release view repo --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            if [ "$MISSING_DB" = "true" ]; then
-              echo "Database assets missing in Release; downloading existing .pkg.tar.zst assets to rebuild DB..."
-              gh release download repo --repo "${{ github.repository }}" -p "*.pkg.tar.zst" -D packages/repo --clobber || true
-              for asset in $OBSOLETE_ASSETS; do
-                rm -f "packages/repo/$asset"
-              done
-            else
-              echo "Downloading existing repository database from Release..."
-              gh release download repo --repo "${{ github.repository }}" -p "aslz.db.tar.gz" -p "aslz.files.tar.gz" -D packages/repo --clobber || true
-            fi
-          fi
-
       - name: Compile updated packages and update repo database
-        if: steps.meta.outputs.skip != 'true'
+        if: steps.meta.outputs.need_build == 'true'
         env:
           BUILD_PKGS: ${{ steps.meta.outputs.build_pkgs }}
           REMOVED_PKGS: ${{ steps.meta.outputs.removed_pkgs }}
+          MISSING_DB: ${{ steps.meta.outputs.missing_db }}
         run: |
-          docker run --rm \
+          set -euo pipefail
+          TMPFS_ARGS=()
+          AVAIL_KB=$(awk '/MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
+          if [ "$AVAIL_KB" -ge 6291456 ]; then
+            TMPFS_ARGS=(--tmpfs /tmp:exec,mode=1777,size=8g)
+          fi
+
+          docker run --rm -i \
+            "${TMPFS_ARGS[@]}" \
             -e BUILD_PKGS="$BUILD_PKGS" \
             -e REMOVED_PKGS="$REMOVED_PKGS" \
+            -e MISSING_DB="$MISSING_DB" \
             -e HOST_UID="$(id -u)" \
             -e HOST_GID="$(id -g)" \
             -v "$PWD/packages:/packages" \
             -w /packages \
-            archlinux:base-devel bash -c '
-              set -euo pipefail
-              pacman -Sy --noconfirm --needed archlinux-keyring
-              pacman -Su --noconfirm --needed python
-              groupadd -g "$HOST_GID" -o builder
-              useradd -u "$HOST_UID" -g "$HOST_GID" -o -m builder
-              echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
-              chmod 440 /etc/sudoers.d/builder
-              chown -R builder:builder .
-              mkdir -p repo
-              for pkg_name in $BUILD_PKGS; do
-                pkg_dir="${pkg_name}/"
-                if [ -f "${pkg_dir}PKGBUILD" ]; then
-                  echo "Building updated package in ${pkg_dir}..."
-                  (cd "$pkg_dir" && su builder -c "makepkg --printsrcinfo > .SRCINFO && makepkg -s -d --noconfirm")
-                  cp "${pkg_dir}"*.pkg.tar.zst repo/
-                fi
-              done
-              cd repo
-              if [ -f aslz.db.tar.gz ] && [ -n "$REMOVED_PKGS" ]; then
-                repo-remove aslz.db.tar.gz $REMOVED_PKGS || true
-              fi
-              shopt -s nullglob
-              for f in *:*; do
-                mv -f "$f" "${f//:/\.}"
-              done
-              pkgs=(*.pkg.tar.zst)
-              if (( ${#pkgs[@]} )); then
-                repo-add aslz.db.tar.gz "${pkgs[@]}"
-              fi
-              rm -f *.old
-              if [ -f aslz.db.tar.gz ]; then
-                cp -f --remove-destination aslz.db.tar.gz aslz.db
-                cp -f --remove-destination aslz.files.tar.gz aslz.files
-              fi
-              chown -R builder:builder /packages
-            '
+            archlinux:base-devel bash -euo pipefail -s <<'DOCKER_EOF'
+          if ! command -v python3 >/dev/null 2>&1; then
+            pacman -Sy --noconfirm --needed python
+          fi
+          groupadd -g "$HOST_GID" -o builder
+          useradd -u "$HOST_UID" -g "$HOST_GID" -o -m builder
+          mkdir -p /packages/repo/.built /packages/.srcdest
+          chown "$HOST_UID:$HOST_GID" /packages/repo /packages/repo/.built /packages/.srcdest
+
+          cat <<'BUILD_EOF' > /tmp/run-build.sh
+          #!/usr/bin/env bash
+          set -euo pipefail
+
+          build_one() {
+            local pkg_name="$1"
+            local pkg_dir="/packages/${pkg_name}"
+            local build_dir="/tmp/makepkg-${pkg_name}"
+            local log_file="/tmp/log-${pkg_name}.txt"
+            local t_start
+            t_start=$(date +%s)
+            [ -f "${pkg_dir}/PKGBUILD" ] || return 0
+            mkdir -p "$build_dir"
+            if (
+              cd "$pkg_dir"
+              makepkg --printsrcinfo > .SRCINFO
+              BUILDDIR="$build_dir" SRCDEST="/packages/.srcdest" PKGDEST="/packages/repo/.built" \
+                makepkg -d --noconfirm
+            ) >"$log_file" 2>&1; then
+              rm -rf "$build_dir"
+              local elapsed=$(( $(date +%s) - t_start ))
+              {
+                flock 9
+                echo "=== [BUILT] ${pkg_name} (${elapsed}s) ==="
+                cat "$log_file"
+              } 9>/tmp/log.lock
+              rm -f "$log_file"
+            else
+              local rc=$?
+              rm -rf "$build_dir"
+              {
+                flock 9
+                echo "=== [FAILED] ${pkg_name} (exit ${rc}) ===" >&2
+                cat "$log_file" >&2
+              } 9>/tmp/log.lock
+              rm -f "$log_file"
+              return "$rc"
+            fi
+          }
+          export -f build_one
+
+          if [ -n "$BUILD_PKGS" ]; then
+            max_jobs=$(nproc)
+            [ "$max_jobs" -gt 4 ] && max_jobs=4
+            printf '%s\n' $BUILD_PKGS | xargs -r -n 1 -P "$max_jobs" bash -euo pipefail -c 'build_one "$1"' _
+          fi
+
+          cd /packages/repo
+          : > .upload_pkgs
+          shopt -s nullglob
+          for f in .built/*.pkg.tar.zst; do
+            base="${f#.built/}"
+            norm="${base//:/\.}"
+            mv -f "$f" "./$norm"
+            printf '%s\n' "$norm" >> .upload_pkgs
+          done
+          rm -rf .built
+
+          if [ -f aslz.db.tar.gz ] && [ -n "$REMOVED_PKGS" ]; then
+            repo-remove aslz.db.tar.gz $REMOVED_PKGS || true
+          fi
+
+          if [ "$MISSING_DB" = "true" ]; then
+            pkgs=(*.pkg.tar.zst)
+          else
+            mapfile -t pkgs < .upload_pkgs
+          fi
+          if (( ${#pkgs[@]} )); then
+            repo-add aslz.db.tar.gz "${pkgs[@]}"
+          fi
+
+          rm -f *.old
+          if [ -f aslz.db.tar.gz ]; then
+            cp -f --remove-destination aslz.db.tar.gz aslz.db
+            cp -f --remove-destination aslz.files.tar.gz aslz.files
+          fi
+          BUILD_EOF
+
+          chmod 755 /tmp/run-build.sh
+          runuser -u builder -- env \
+            HOME=/home/builder \
+            BUILD_PKGS="$BUILD_PKGS" \
+            REMOVED_PKGS="$REMOVED_PKGS" \
+            MISSING_DB="$MISSING_DB" \
+            /tmp/run-build.sh
+          DOCKER_EOF
+          rm -rf packages/.srcdest
 
       - name: Publish Pacman Repository to GitHub Releases
-        if: steps.meta.outputs.skip != 'true'
+        if: steps.meta.outputs.need_publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           OBSOLETE_ASSETS: ${{ steps.meta.outputs.obsolete_assets }}
         run: |
-          gh release view repo --repo "${{ github.repository }}" >/dev/null 2>&1 || \
-            gh release create repo --repo "${{ github.repository }}" --title "Pacman Repository (x86_64)" --notes "Automated rolling binary repository for [aslz]"
+          set -euo pipefail
+          gh release view repo --repo "$REPO" >/dev/null 2>&1 || \
+            gh release create repo --repo "$REPO" --title "Pacman Repository (x86_64)" --notes "Automated rolling binary repository for [aslz]"
 
+          mkdir -p packages/repo
           cd packages/repo
 
-          # 清理已过期的旧版本包资产
-          for asset in $OBSOLETE_ASSETS; do
-            echo "Deleting obsolete asset from repo release: $asset"
-            gh release delete-asset repo "$asset" --repo "${{ github.repository }}" -y || true
-          done
+          upload_one() {
+            local file="$1"
+            [ -f "$file" ] || return 0
+            echo "Uploading $file..."
+            gh release upload repo "$file" --repo "$REPO" --clobber || \
+              (sleep 2 && gh release upload repo "$file" --repo "$REPO" --clobber)
+          }
+          export -f upload_one
 
-          shopt -s nullglob
-          upload_files=(*)
-          if (( ${#upload_files[@]} )); then
-            gh release upload repo "${upload_files[@]}" --repo "${{ github.repository }}" --clobber
+          # Stage 1: Upload newly built .pkg.tar.zst assets concurrently before updating DB
+          if [ -s .upload_pkgs ]; then
+            xargs -r -n 1 -P 6 bash -euo pipefail -c 'upload_one "$1"' _ < .upload_pkgs
+          fi
+
+          # Stage 2: Atomically publish updated Pacman DBs concurrently
+          db_files=()
+          for f in aslz.db aslz.db.tar.gz aslz.files aslz.files.tar.gz; do
+            [ -f "$f" ] && db_files+=("$f")
+          done
+          if (( ${#db_files[@]} )); then
+            printf '%s\n' "${db_files[@]}" | xargs -r -n 1 -P 4 bash -euo pipefail -c 'upload_one "$1"' _
+          fi
+
+          # Stage 3: Delete obsolete assets concurrently only after new DB is live (zero-downtime)
+          if [ -n "$OBSOLETE_ASSETS" ]; then
+            printf '%s\n' $OBSOLETE_ASSETS | xargs -r -n 1 -P 8 bash -c '
+              echo "Deleting obsolete asset: $1"
+              gh release delete-asset repo "$1" --repo "$REPO" -y || true
+            ' _
           fi
 
       - name: Commit updated package files to repository
@@ -153,3 +226,11 @@ jobs:
               git push origin main
             fi
           fi
+
+      - name: Report sync errors
+        if: always() && steps.meta.outputs.has_errors == 'true'
+        env:
+          ERROR_PKGS: ${{ steps.meta.outputs.error_pkgs }}
+        run: |
+          echo "::error title=AUR sync reported failures::One or more packages failed upstream sync: ${ERROR_PKGS}"
+          exit 1

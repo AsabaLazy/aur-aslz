@@ -1,6 +1,6 @@
 pkgbase = astrlink-bin
 	pkgdesc = AI API Gateway & Desktop Client
-	pkgver = 0.2.30
+	pkgver = 0.3.13
 	pkgrel = 1
 	url = https://github.com/Calcium-Ion/AstrLink
 	arch = x86_64
@@ -13,7 +13,7 @@ pkgbase = astrlink-bin
 	conflicts = astrlink
 	options = !debug
 	options = !strip
-	source_x86_64 = https://github.com/Calcium-Ion/AstrLink/releases/download/v0.2.30/AstrLink_0.2.30_amd64.deb
-	sha256sums_x86_64 = afb5a9b81dad82fa7ee7cd49569088b60e8fa11532b9fd804da8df79d7d24fc2
+	source_x86_64 = astrlink-bin-0.3.13.deb::https://github.com/Calcium-Ion/AstrLink/releases/download/v0.3.13/astrlink_0.3.13_amd64.deb
+	sha256sums_x86_64 = 6593e637d01769ba77c4062ba8f0620f727587ef02e0f79085f53963193c08da
 
 pkgname = astrlink-bin

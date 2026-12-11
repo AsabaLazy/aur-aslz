@@ -4,7 +4,7 @@ English | [简体中文](README_zh.md)
 
 A collection of Arch Linux binary packages maintained by ASLZ.
 
-[![Build Status](https://github.com/AsabaLazy/aur-ASLZ/actions/workflows/aur.yml/badge.svg)](https://github.com/AsabaLazy/aur-ASLZ/actions/workflows/aur.yml)
+[![Build Status](https://github.com/AsabaLazy/aur-aslz/actions/workflows/aur.yml/badge.svg)](https://github.com/AsabaLazy/aur-aslz/actions/workflows/aur.yml)
 
 > Automatically checks and syncs upstream releases every hour.
 
@@ -15,13 +15,13 @@ Add the following section to the end of `/etc/pacman.conf`:
 ```ini
 [aslz]
 SigLevel = Optional TrustAll
-Server = https://github.com/AsabaLazy/aur-ASLZ/releases/download/repo
+Server = https://github.com/AsabaLazy/aur-aslz/releases/download/repo
 ```
 
 Or run this command in your terminal:
 
 ```bash
-grep -q '^\[aslz\]' /etc/pacman.conf || printf '\n[aslz]\nSigLevel = Optional TrustAll\nServer = https://github.com/AsabaLazy/aur-ASLZ/releases/download/repo\n' | sudo tee -a /etc/pacman.conf
+grep -q '^\[aslz\]' /etc/pacman.conf || printf '\n[aslz]\nSigLevel = Optional TrustAll\nServer = https://github.com/AsabaLazy/aur-aslz/releases/download/repo\n' | sudo tee -a /etc/pacman.conf
 ```
 
 Refresh the package database:

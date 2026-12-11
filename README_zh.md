@@ -4,7 +4,7 @@
 
 由 ASLZ 维护的 Arch Linux 预编译软件源。
 
-[![Build Status](https://github.com/AsabaLazy/aur-ASLZ/actions/workflows/aur.yml/badge.svg)](https://github.com/AsabaLazy/aur-ASLZ/actions/workflows/aur.yml)
+[![Build Status](https://github.com/AsabaLazy/aur-aslz/actions/workflows/aur.yml/badge.svg)](https://github.com/AsabaLazy/aur-aslz/actions/workflows/aur.yml)
 
 > 仓库每小时自动检测并同步上游最新版本。
 
@@ -15,13 +15,13 @@
 ```ini
 [aslz]
 SigLevel = Optional TrustAll
-Server = https://github.com/AsabaLazy/aur-ASLZ/releases/download/repo
+Server = https://github.com/AsabaLazy/aur-aslz/releases/download/repo
 ```
 
 或者在终端中执行以下命令添加：
 
 ```bash
-grep -q '^\[aslz\]' /etc/pacman.conf || printf '\n[aslz]\nSigLevel = Optional TrustAll\nServer = https://github.com/AsabaLazy/aur-ASLZ/releases/download/repo\n' | sudo tee -a /etc/pacman.conf
+grep -q '^\[aslz\]' /etc/pacman.conf || printf '\n[aslz]\nSigLevel = Optional TrustAll\nServer = https://github.com/AsabaLazy/aur-aslz/releases/download/repo\n' | sudo tee -a /etc/pacman.conf
 ```
 
 更新软件包缓存：

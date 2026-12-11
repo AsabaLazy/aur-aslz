@@ -1,4 +1,4 @@
-# Maintainer: AsabaLazy <https://github.com/AsabaLazy/aur-ASLZ>
+# Maintainer: AsabaLazy <https://github.com/AsabaLazy/aur-aslz>
 pkgname=leinux-bin
 epoch=1
 pkgver=0.2.27
