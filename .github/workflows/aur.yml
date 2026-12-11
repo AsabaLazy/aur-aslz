@@ -58,6 +58,7 @@ jobs:
           fi
 
           docker run --rm -i \
+            --ulimit nofile=65536:65536 \
             "${TMPFS_ARGS[@]}" \
             -e BUILD_PKGS="$BUILD_PKGS" \
             -e REMOVED_PKGS="$REMOVED_PKGS" \
@@ -71,9 +72,9 @@ jobs:
             pacman -Sy --noconfirm --needed python
           fi
           groupadd -g "$HOST_GID" -o builder
-          useradd -u "$HOST_UID" -g "$HOST_GID" -o -m builder
-          mkdir -p /packages/repo/.built /packages/.srcdest
-          chown "$HOST_UID:$HOST_GID" /packages/repo /packages/repo/.built /packages/.srcdest
+          useradd -l -M -d /tmp/builder-home -u "$HOST_UID" -g "$HOST_GID" -o builder
+          mkdir -p /tmp/builder-home /packages/repo/.built /packages/.srcdest
+          chown "$HOST_UID:$HOST_GID" /tmp/builder-home /packages/repo /packages/repo/.built /packages/.srcdest
 
           cat <<'BUILD_EOF' > /tmp/run-build.sh
           #!/usr/bin/env bash
@@ -155,7 +156,7 @@ jobs:
 
           chmod 755 /tmp/run-build.sh
           runuser -u builder -- env \
-            HOME=/home/builder \
+            HOME=/tmp/builder-home \
             BUILD_PKGS="$BUILD_PKGS" \
             REMOVED_PKGS="$REMOVED_PKGS" \
             MISSING_DB="$MISSING_DB" \

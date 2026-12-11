@@ -494,7 +494,7 @@ class Pkgbuild:
     def set_url(self, url: str) -> None:
         def _replace_block(m: re.Match[str]) -> str:
             block = m.group(0)
-            updated, n = re.subn(r'(::https?://)[^\s\'")]+', rf"\g<1>{url}", block, count=1)
+            updated, n = re.subn(r'(::)https?://[^\s\'")]+', rf"\g<1>{url}", block, count=1)
             if n:
                 return updated
             return re.sub(r'(https?://|\$\{url\}|\$url)[^\s\'")]+', url, block, count=1)
