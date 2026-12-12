@@ -1,6 +1,6 @@
 pkgbase = antigravity-bin
 	pkgdesc = Google Antigravity agentic development platform (prebuilt desktop client)
-	pkgver = 2.39.0
+	pkgver = 2.40.0
 	pkgrel = 1
 	url = https://antigravity.google/
 	arch = x86_64
@@ -36,7 +36,7 @@ pkgbase = antigravity-bin
 	source = antigravity.png
 	sha256sums = b73a53109cd82c5c16fdf042a2203b2d46cd535a97442afd3c39cb506e1bf569
 	sha256sums = b27f0e4a6f14f491ba31bb24533a1f43c677362b12a0744a53fdd09d7c785317
-	source_x86_64 = antigravity-bin-2.39.0.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz
-	sha256sums_x86_64 = 0f32b62a9fc6a72f65b33f0796e0c4aa1ae199f7a69c0581dec36c5ef92986a0
+	source_x86_64 = antigravity-bin-2.40.0.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-hub/2.40.0-5902526466359296/linux-x64/Antigravity.tar.gz
+	sha256sums_x86_64 = 882cc0a539c703a7c568af7d57975cb66e4977df19843a90b0058829feb6866a
 
 pkgname = antigravity-bin

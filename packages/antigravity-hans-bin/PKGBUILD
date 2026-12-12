@@ -1,10 +1,10 @@
 # Maintainer: AsabaLazy
 
 pkgname=antigravity-hans-bin
-pkgver=2.39.0
+pkgver=2.40.0
 pkgrel=1
 # execution_id from the official /releases feed
-_build=6460267027103744
+_build=5902526466359296
 _feed_url='https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/releases'
 _manifest_url='https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/latest-x64-linux.yml'
 # commit of resources/antigravity-hans-overlay.js from yuexps/Antigravity-Hans
@@ -42,12 +42,12 @@ makedepends=('python')
 options=('!debug' '!strip')
 source=('antigravity.desktop'
         'antigravity.png')
-source_x86_64=("${pkgname}-${pkgver}.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-hub/2.39.0-6460267027103744/linux-x64/Antigravity.tar.gz"
+source_x86_64=("${pkgname}-${pkgver}.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-hub/2.40.0-5902526466359296/linux-x64/Antigravity.tar.gz"
                "antigravity-hans-overlay-${_hans_commit}.js::https://raw.githubusercontent.com/yuexps/Antigravity-Hans/${_hans_commit}/resources/antigravity-hans-overlay.js")
 sha256sums=('b73a53109cd82c5c16fdf042a2203b2d46cd535a97442afd3c39cb506e1bf569'
             'b27f0e4a6f14f491ba31bb24533a1f43c677362b12a0744a53fdd09d7c785317')
 sha256sums_x86_64=(
-  '0f32b62a9fc6a72f65b33f0796e0c4aa1ae199f7a69c0581dec36c5ef92986a0'
+  '882cc0a539c703a7c568af7d57975cb66e4977df19843a90b0058829feb6866a'
   '31e349567d6a0d987e588214fd27a0097b57db7b336e3153238900b2aac239c5'
 )
 
